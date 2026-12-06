@@ -6,8 +6,10 @@ pending request. Generation and epoch checks reject stale results. The
 controller preserves the last accepted immutable snapshot and tracks
 content revision separately from sampling metadata.
 
-`terminal-ui-runtime` 0.1.0 is available on [crates.io](https://crates.io/crates/terminal-ui-runtime/0.1.0).
-It uses Core =0.2.0. Rust 1.97.1, Edition 2024, MIT.
+`terminal-ui-runtime` 0.1.1 is the workspace candidate; 0.1.0 is the current
+crates.io release. The candidate uses Core =0.2.1 and changes only the exact
+dependency pin; runtime behavior and public API are unchanged. Rust 1.97.1,
+Edition 2024, MIT.
 
 Start with [`RefreshController` and `ReadOnlyCollector`](src/refresh.rs)
 and the [refresh tests](tests/refresh.rs). The

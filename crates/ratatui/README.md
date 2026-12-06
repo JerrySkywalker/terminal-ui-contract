@@ -5,9 +5,11 @@ input into Core events, pairs terminal entry and cleanup with `TerminalGuard`,
 and provides responsive shell layout, focus and hit geometry, bounded Unicode
 viewports and reusable Ratatui components.
 
-`terminal-ui-ratatui` 0.1.0 is available on [crates.io](https://crates.io/crates/terminal-ui-ratatui/0.1.0).
-It uses Core =0.2.0, Ratatui =0.30.2 and Crossterm =0.29.0. Runtime =0.1.0
-is a development dependency. Rust 1.97.1, Edition 2024, MIT.
+`terminal-ui-ratatui` 0.1.1 is the workspace candidate; 0.1.0 is the current
+crates.io release. It uses Core =0.2.1 (candidate) with the historical
+crates.io Core 0.2.0 release retained, Ratatui =0.30.2 and Crossterm =0.29.0.
+Runtime =0.1.1 and cliclack =0.1.1 are development dependencies (candidates;
+Runtime 0.1.0 is published). Rust 1.97.1, Edition 2024, MIT.
 
 See the [workspace README](https://github.com/JerrySkywalker/terminal-ui-contract)
 for dependency setup and the separate cliclack adapter for inline CLI prompts.
@@ -17,6 +19,8 @@ for dependency setup and the separate cliclack adapter for inline CLI prompts.
 ```sh
 cargo run --locked -p terminal-ui-ratatui --example gallery -- --consumer tabbeacon --size 100x32 --no-color
 cargo run --locked -p terminal-ui-ratatui --example gallery -- --consumer hookstat --locale zh-CN --raw --size 40x16 --no-color
+cargo run --locked -p terminal-ui-ratatui --example gallery -- --meters --size 100x30 --no-color
+cargo run --locked -p terminal-ui-ratatui --example ratatui_meter -- --size 100x30 --no-color
 cargo run --locked -p terminal-ui-ratatui --example nested
 ```
 

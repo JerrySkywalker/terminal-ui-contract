@@ -1,7 +1,8 @@
 //! Neutral backend color fallback; all states also have text markers.
 use ratatui::style::{Color, Style};
-use terminal_ui_contract::theme::{
-    ColorLevel, ComponentToken, NeutralTheme, SemanticToken, SurfaceToken,
+use terminal_ui_contract::{
+    meter::MeterTone,
+    theme::{ColorLevel, ComponentToken, NeutralTheme, SemanticToken, SurfaceToken},
 };
 
 pub fn semantic(theme: NeutralTheme, token: SemanticToken) -> Style {
@@ -36,6 +37,21 @@ pub fn surface(theme: NeutralTheme, _token: SurfaceToken) -> Style {
     } else {
         Style::default().bg(Color::Reset)
     }
+}
+/// Foreground-only meter tone mapping. The background remains terminal-default;
+/// muted/16-color environments collapse tones while glyphs retain classification.
+pub fn meter(theme: NeutralTheme, tone: MeterTone) -> Style {
+    let (ansi, index, rgb) = match tone {
+        MeterTone::Neutral => (Color::Gray, 245, (170, 170, 170)),
+        MeterTone::Progress => (Color::Blue, 33, (80, 150, 220)),
+        MeterTone::Success => (Color::Green, 78, (80, 190, 120)),
+        MeterTone::Caution => (Color::Yellow, 179, (230, 190, 80)),
+        MeterTone::Warning => (Color::Yellow, 214, (230, 150, 60)),
+        MeterTone::Elevated => (Color::Red, 208, (220, 110, 70)),
+        MeterTone::Failure => (Color::Red, 160, (215, 70, 70)),
+        MeterTone::Unknown => (Color::Gray, 245, (140, 140, 140)),
+    };
+    color_style(theme, ansi, index, rgb)
 }
 fn color_style(theme: NeutralTheme, ansi: Color, index: u8, rgb: (u8, u8, u8)) -> Style {
     match theme.color_level {

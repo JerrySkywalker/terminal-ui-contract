@@ -10,6 +10,7 @@ to choose between the Ratatui full-screen adapter and the cliclack inline adapte
 | Full-screen TUI | [Ratatui README](../crates/ratatui/README.md), [module exports](../crates/ratatui/src/lib.rs) | [Gallery](../crates/ratatui/examples/gallery.rs), [nested panes](../crates/ratatui/examples/nested.rs) |
 | Inline CLI prompts | [cliclack README](../crates/cliclack/README.md), [`PromptSession`](../crates/cliclack/src/lib.rs) | [Menu](../crates/cliclack/examples/menu.rs), [wizard](../crates/cliclack/examples/wizard.rs) |
 | Shared UI semantics | [Core module exports](../src/lib.rs) | [Keymap loading](KEYMAP.md), [keymap-check](../examples/keymap-check.rs) |
+| SegmentedMeter (Core + both adapters) | [`meter`](../src/meter.rs), [Meter API](METER-API.md) | [Inline meter example](../crates/cliclack/examples/inline_meter.rs), [Ratatui meter example](../crates/ratatui/examples/ratatui_meter.rs), [meter gallery](../crates/ratatui/examples/gallery.rs) |
 | Read-only refresh | [Runtime README](../crates/runtime/README.md), [`RefreshController`](../crates/runtime/src/refresh.rs) | [Refresh tests](../crates/runtime/tests/refresh.rs) |
 
 Applications own terminal session boundaries, domain validation, writes and
@@ -18,6 +19,8 @@ See each adapter's README for its terminal requirements.
 
 ## Distribution and history
 
+- [SegmentedMeter API](METER-API.md) documents the additive 0.2.1/0.1.1
+  candidate and both adapter entry points.
 - [Publication ordering](RELEASE_ORDERING.md) describes how to qualify a
   registry release and its consumers.
 - [0.2 API design](API-DESIGN.md) explains the original Core, Runtime and

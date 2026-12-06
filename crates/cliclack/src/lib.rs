@@ -1,10 +1,23 @@
 //! In-process inline prompts. No runtime, Ratatui, product writes or process exits.
 #![forbid(unsafe_code)]
 
+pub mod meter;
 mod outcome;
 mod theme;
+pub use meter::{
+    AnsiMeterPalette, MeterPalette, MeterProjection, MeterSpan, project_meter, render_meter_plain,
+    render_meter_styled,
+};
 pub use outcome::{PromptError, PromptOutcome};
-pub use terminal_ui_contract::{locale::Locale, theme::ColorLevel};
+pub use terminal_ui_contract::{
+    locale::Locale,
+    meter::{
+        MAX_METER_BANDS, MAX_METER_WIDTH, MeterBand, MeterCell, MeterCellFill, MeterCharset,
+        MeterError, MeterLayout, MeterScale, MeterScaleKind, MeterSpec, MeterTone, MeterValue,
+        layout_meter,
+    },
+    theme::ColorLevel,
+};
 pub use theme::{PromptTheme, visible_text};
 
 use std::{

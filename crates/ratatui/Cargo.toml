@@ -1,6 +1,6 @@
 [package]
 name = "terminal-ui-ratatui"
-version = "0.1.0"
+version = "0.1.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -11,9 +11,9 @@ publish = ["crates-io"]
 include = ["Cargo.toml", "Cargo.lock", "LICENSE", "README.md", "CHANGELOG.md", "src/**", "tests/**", "examples/**"]
 
 [dependencies]
-terminal-ui-contract = { path = "../..", version = "=0.2.0" }
+terminal-ui-contract = { path = "../..", version = "=0.2.1" }
 ratatui = { version = "=0.30.2", default-features = false, features = ["crossterm"] }
 crossterm = "=0.29.0"
 
 [dev-dependencies]
-terminal-ui-runtime = { path = "../runtime", version = "=0.1.0" }
+terminal-ui-runtime = { path = "../runtime", version = "=0.1.1" }

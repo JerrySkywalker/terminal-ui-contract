@@ -3,6 +3,8 @@
 pub mod components;
 pub mod geometry;
 pub mod input;
+pub mod meter;
+pub mod meter_gallery;
 pub mod shell;
 pub mod synthetic;
 pub mod terminal;

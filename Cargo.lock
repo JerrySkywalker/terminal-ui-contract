@@ -966,17 +966,18 @@ dependencies = [
 
 [[package]]
 name = "terminal-ui-cliclack"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cliclack",
  "console",
  "crossterm",
  "terminal-ui-contract",
+ "terminal-ui-ratatui",
 ]
 
 [[package]]
 name = "terminal-ui-contract"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "serde",
  "toml",
@@ -986,7 +987,7 @@ dependencies = [
 
 [[package]]
 name = "terminal-ui-ratatui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "crossterm",
  "ratatui",
@@ -996,7 +997,7 @@ dependencies = [
 
 [[package]]
 name = "terminal-ui-runtime"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "terminal-ui-contract",
 ]
