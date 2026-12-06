@@ -8,6 +8,8 @@ This Rust workspace supports **Ratatui for full-screen TUIs**
 and **cliclack for inline CLI prompts**. Both adapters build on the
 backend-neutral `terminal-ui-contract` core. The optional
 `terminal-ui-runtime` crate handles cooperative read-only refresh.
+The additive `meter` module provides one deterministic SegmentedMeter
+layout consumed by both adapters.
 
 English · [简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [MIT](LICENSE)
 
@@ -15,10 +17,10 @@ English · [简体中文](README.zh-CN.md) · [Documentation](docs/README.md) ·
 
 | Use case | Cargo package | Distribution |
 | --- | --- | --- |
-| Full-screen dashboard, panes, focus, keyboard and mouse | [`terminal-ui-ratatui`](crates/ratatui/README.md) | [crates.io 0.1.0](https://crates.io/crates/terminal-ui-ratatui/0.1.0) |
-| Inline select, multi-select, input, confirmation or progress | [`terminal-ui-cliclack`](crates/cliclack/README.md) | Git revision; workspace version 0.1.0 |
-| Shared keymaps, focus, display-cell width, locales and semantic themes | [`terminal-ui-contract`](src/lib.rs) | [crates.io 0.2.0](https://crates.io/crates/terminal-ui-contract/0.2.0) |
-| Background read-only refresh and last-accepted snapshots | [`terminal-ui-runtime`](crates/runtime/README.md) | [crates.io 0.1.0](https://crates.io/crates/terminal-ui-runtime/0.1.0) |
+| Full-screen dashboard, panes, focus, keyboard and mouse | [`terminal-ui-ratatui`](crates/ratatui/README.md) | [crates.io 0.1.0](https://crates.io/crates/terminal-ui-ratatui/0.1.0); workspace candidate 0.1.1 |
+| Inline select, multi-select, input, confirmation, progress or static meter | [`terminal-ui-cliclack`](crates/cliclack/README.md) | Git revision; workspace candidate 0.1.1 |
+| Shared keymaps, focus, display-cell width, locales, semantic themes and SegmentedMeter layout | [`terminal-ui-contract`](src/lib.rs) | [crates.io 0.2.0](https://crates.io/crates/terminal-ui-contract/0.2.0); workspace candidate 0.2.1 |
+| Background read-only refresh and last-accepted snapshots | [`terminal-ui-runtime`](crates/runtime/README.md) | [crates.io 0.1.0](https://crates.io/crates/terminal-ui-runtime/0.1.0); workspace candidate 0.1.1 |
 
 The adapters are separate Cargo packages and can be used independently.
 Each adapter and Runtime depends on Core. Runtime is a dev dependency of
@@ -38,11 +40,19 @@ terminal-ui-contract = "=0.2.0"
 # terminal-ui-runtime = "=0.1.0"
 ```
 
-For inline prompts, pin the Git commit. The adapter re-exports `Locale`
-and `ColorLevel` for `PromptTheme`.
+The workspace candidate versions (`0.2.1` / `0.1.1`) are source candidates and
+are not published to crates.io by this branch. Use the exact accepted candidate
+Git revision from the Train B handoff for the candidate until a separate release
+is authorized; see [Meter API](docs/METER-API.md).
+
+For inline prompts, pin a Git commit. The adapter re-exports `Locale`,
+`ColorLevel` and the additive meter types for `PromptTheme` and static meter
+consumers. The published base pin below predates the candidate `meter` API and
+must not be used to claim the candidate API:
 
 ```toml
 [dependencies]
+# Published base revision (no candidate meter API):
 terminal-ui-cliclack = { git = "https://github.com/JerrySkywalker/terminal-ui-contract", rev = "a175d97151a9b82d7defa65afe5a9fb5bc56e46e" }
 ```
 
@@ -59,6 +69,11 @@ Run these examples from a checkout of the current source.
 ```sh
 # Full-screen layout rendered to text using Ratatui TestBackend
 cargo run --locked -p terminal-ui-ratatui --example gallery -- --size 100x32 --no-color
+
+# Static SegmentedMeter examples (inline CLI and Ratatui TestBackend)
+cargo run --locked -p terminal-ui-cliclack --example inline_meter
+cargo run --locked -p terminal-ui-ratatui --example ratatui_meter -- --size 100x30 --no-color
+cargo run --locked -p terminal-ui-ratatui --example gallery -- --meters --size 100x30 --no-color
 
 # Inline prompts in an interactive terminal you own
 cargo run --locked -p terminal-ui-cliclack --example menu

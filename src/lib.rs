@@ -14,6 +14,7 @@ pub mod interaction;
 pub mod keymap;
 pub mod layout;
 pub mod locale;
+pub mod meter;
 pub mod navigation;
 pub mod text;
 pub mod theme;

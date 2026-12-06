@@ -58,7 +58,13 @@ fn main() -> Result<(), Box<dyn Error>> {
         ])]);
     let mut terminal = Terminal::new(TestBackend::new(width.parse()?, height.parse()?))?;
     terminal.draw(|frame| {
-        if args.iter().any(|arg| arg == "--components") {
+        if args.iter().any(|arg| arg == "--meters") {
+            terminal_ui_ratatui::meter_gallery::draw_meter_gallery(
+                theme,
+                frame.area(),
+                frame.buffer_mut(),
+            );
+        } else if args.iter().any(|arg| arg == "--components") {
             terminal_ui_ratatui::synthetic::draw_component_gallery(
                 consumer,
                 locale,

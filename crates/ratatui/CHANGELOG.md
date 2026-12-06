@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1
+
+Adds the `meter` module with `SegmentedMeter`, a foreground-only Core
+`MeterLayout` widget, and the generic `meter_gallery` synthetic examples.
+Reconciles the exact Core `=0.2.1` candidate and the `=0.1.1` Runtime
+development dependency. The cross-adapter parity test adds a dev-only
+dependency from cliclack to this adapter. Existing components are unchanged.
+
 ## 0.1.0
 
 Input adaptation, focus/hit geometry, bounded Unicode viewport rendering, shared

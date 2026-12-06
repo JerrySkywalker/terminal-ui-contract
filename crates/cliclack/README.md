@@ -3,9 +3,9 @@
 Direct Rust inline Select, MultiSelect, Input, Confirm and bounded progress adapter
 using cliclack 0.5.6. Requires Rust 1.97.1, matching the workspace. Core
 exports provide shared locale, color and display-cell behavior. Workspace version
-0.1.0 is Git-only (`publish = false`). See the
-[workspace README](../../README.md) for the Git pin and the separate Ratatui
-adapter for full-screen TUIs.
+0.1.1 is Git-only (`publish = false`) and adds the session-free static
+`SegmentedMeter` projection. See the [workspace README](../../README.md) for the
+Git pin and the separate Ratatui adapter for full-screen TUIs.
 
 `PromptSession` owns terminal presentation and restores the default cliclack theme,
 prior stdout/stderr color policy and cursor on drop (including unwinding). stdin and
@@ -24,7 +24,8 @@ cancellation supports Core en-US/zh-CN. Prompts are drafts: the consumer validat
 and performs any action separately. No focus/viewport/keymap engine, product types,
 network operations or user configuration writes are part of this library.
 
-Examples: `cargo run -p terminal-ui-cliclack --example menu` or `--example wizard`.
-Run them from an owned real terminal. Redirected, JSON and help paths must never
+Examples: `cargo run -p terminal-ui-cliclack --example menu`, `--example wizard`,
+or `--example inline_meter` for the static SegmentedMeter projection. Prompt examples
+run in an owned real terminal. Redirected, JSON and help paths must never
 create a session. Attended checks cover 30 arrow presses, Esc/Ctrl+C, cursor
 and echo, CJK, NO_COLOR, 50/70/100 columns on Windows Terminal and WSL zsh.

@@ -6,7 +6,8 @@
 
 面向两种终端交互的 Rust 工作区。**Ratatui 用于全屏 TUI，cliclack 用于行内 CLI 提示。**
 两个适配器共享与后端无关的 `terminal-ui-contract` Core。应用可按需引入
-`terminal-ui-runtime`，实现协作式只读刷新。
+`terminal-ui-runtime`，实现协作式只读刷新。新增的 `meter` 模块提供唯一的
+SegmentedMeter 布局，供两个适配器共同消费。
 
 [English](README.md) · 简体中文 · [文档](docs/README.md) · [MIT](LICENSE)
 
@@ -14,10 +15,10 @@
 
 | 使用场景 | Cargo 包名 | 获取方式 |
 | --- | --- | --- |
-| 全屏仪表盘、窗格、焦点、键盘和鼠标 | [`terminal-ui-ratatui`](crates/ratatui/README.md) | [crates.io 0.1.0](https://crates.io/crates/terminal-ui-ratatui/0.1.0) |
-| 行内单选、多选、输入、确认和进度 | [`terminal-ui-cliclack`](crates/cliclack/README.md) | 固定 Git 提交，工作区版本为 0.1.0 |
-| 共享键位、焦点、字符显示宽度、语言和语义主题 | [`terminal-ui-contract`](src/lib.rs) | [crates.io 0.2.0](https://crates.io/crates/terminal-ui-contract/0.2.0) |
-| 后台只读刷新与最近一次成功接纳的快照 | [`terminal-ui-runtime`](crates/runtime/README.md) | [crates.io 0.1.0](https://crates.io/crates/terminal-ui-runtime/0.1.0) |
+| 全屏仪表盘、窗格、焦点、键盘和鼠标 | [`terminal-ui-ratatui`](crates/ratatui/README.md) | [crates.io 0.1.0](https://crates.io/crates/terminal-ui-ratatui/0.1.0)；工作区候选 0.1.1 |
+| 行内单选、多选、输入、确认、进度或静态量程条 | [`terminal-ui-cliclack`](crates/cliclack/README.md) | 固定 Git 提交；工作区候选 0.1.1 |
+| 共享键位、焦点、字符显示宽度、语言、语义主题和 SegmentedMeter 布局 | [`terminal-ui-contract`](src/lib.rs) | [crates.io 0.2.0](https://crates.io/crates/terminal-ui-contract/0.2.0)；工作区候选 0.2.1 |
+| 后台只读刷新与最近一次成功接纳的快照 | [`terminal-ui-runtime`](crates/runtime/README.md) | [crates.io 0.1.0](https://crates.io/crates/terminal-ui-runtime/0.1.0)；工作区候选 0.1.1 |
 
 两个适配器是独立的 Cargo 包，可分别使用。两个适配器和 Runtime 都依赖 Core。
 Ratatui 包只在开发依赖中引入 Runtime，用于合成测试场景。应用可按需用
@@ -55,6 +56,11 @@ crates.io，需单独规划发布依赖。见[发布顺序](docs/RELEASE_ORDERIN
 ```sh
 # 使用 Ratatui TestBackend 将全屏布局输出为文本
 cargo run --locked -p terminal-ui-ratatui --example gallery -- --size 100x32 --no-color
+
+# 静态 SegmentedMeter 示例（行内 CLI 与 Ratatui TestBackend）
+cargo run --locked -p terminal-ui-cliclack --example inline_meter
+cargo run --locked -p terminal-ui-ratatui --example ratatui_meter -- --size 100x30 --no-color
+cargo run --locked -p terminal-ui-ratatui --example gallery -- --meters --size 100x30 --no-color
 
 # 在应用独占的交互式终端中体验行内提示
 cargo run --locked -p terminal-ui-cliclack --example menu
