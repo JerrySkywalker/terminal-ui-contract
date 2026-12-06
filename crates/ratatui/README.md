@@ -8,8 +8,10 @@ viewports and reusable Ratatui components.
 `terminal-ui-ratatui` 0.1.1 is the workspace candidate; 0.1.0 is the current
 crates.io release. It uses Core =0.2.1 (candidate) with the historical
 crates.io Core 0.2.0 release retained, Ratatui =0.30.2 and Crossterm =0.29.0.
-Runtime =0.1.1 and cliclack =0.1.1 are development dependencies (candidates;
-Runtime 0.1.0 is published). Rust 1.97.1, Edition 2024, MIT.
+Runtime =0.1.1 is a development dependency (candidate; Runtime 0.1.0 is
+published). The cross-adapter parity test adds a dev-only dependency from
+`terminal-ui-cliclack` to this adapter; it does not change runtime or published
+dependency edges. Rust 1.97.1, Edition 2024, MIT.
 
 See the [workspace README](https://github.com/JerrySkywalker/terminal-ui-contract)
 for dependency setup and the separate cliclack adapter for inline CLI prompts.

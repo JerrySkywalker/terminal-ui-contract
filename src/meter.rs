@@ -161,7 +161,7 @@ pub enum MeterError {
     InvalidScale,
     /// Numeric bands are empty, non-increasing, non-finite or do not end at max.
     InvalidBands,
-    /// Ordinal/category tone count does not match the declared categories.
+    /// Ordinal/category or equal-band tone count does not match the declared bands.
     InvalidTones,
     /// A numeric value is NaN or infinite.
     NonFiniteValue,
@@ -179,7 +179,7 @@ impl fmt::Display for MeterError {
         formatter.write_str(match self {
             Self::InvalidScale => "invalid meter scale",
             Self::InvalidBands => "invalid meter bands",
-            Self::InvalidTones => "invalid ordinal tones",
+            Self::InvalidTones => "invalid meter tones",
             Self::NonFiniteValue => "non-finite meter value",
             Self::ValueScaleMismatch => "meter value does not match scale kind",
             Self::ValueOutOfRange => "meter value is outside the scale",
@@ -214,8 +214,9 @@ impl MeterSpec {
         if !finite(min) || !finite(max) || min >= max {
             return Err(MeterError::InvalidScale);
         }
+        let span = max - min;
         let half_span = max / 2.0 - min / 2.0;
-        if !finite(half_span) || half_span <= 0.0 {
+        if !((finite(span) && span > 0.0) || (finite(half_span) && half_span > 0.0)) {
             return Err(MeterError::InvalidScale);
         }
         if bands.is_empty()
@@ -381,9 +382,7 @@ impl MeterSpec {
                         break;
                     }
                 }
-                let half_span = max / 2.0 - min / 2.0;
-                let position = ((value / 2.0 - min / 2.0) / half_span).clamp(0.0, 1.0);
-                Ok((index, position))
+                Ok((index, linear_position(*min, *max, value)))
             }
             (SpecKind::EqualBands { boundaries, .. }, MeterValue::Numeric(value)) => {
                 let count = boundaries.len() - 1;
@@ -410,9 +409,7 @@ impl MeterSpec {
         let position = position.clamp(0.0, 1.0);
         match &self.kind {
             SpecKind::Linear { min, max, bands } => {
-                // Half-scale normalization keeps extreme finite ranges usable.
-                let half_span = max / 2.0 - min / 2.0;
-                let value = (min / 2.0 + position * half_span) * 2.0;
+                let value = linear_value(*min, *max, position);
                 let mut index = bands.len() - 1;
                 for (band_index, band) in bands.iter().enumerate() {
                     if value < band.upper_bound {
@@ -433,6 +430,42 @@ impl MeterSpec {
                 tones[index]
             }
         }
+    }
+
+    fn tone_for_classification(&self, classification: usize) -> MeterTone {
+        match &self.kind {
+            SpecKind::Linear { bands, .. } => bands
+                .get(classification)
+                .map_or(MeterTone::Unknown, |band| band.tone),
+            SpecKind::EqualBands { tones, .. } => tones
+                .get(classification)
+                .copied()
+                .unwrap_or(MeterTone::Unknown),
+            SpecKind::Ordinal { tones, .. } => tones
+                .get(classification)
+                .copied()
+                .unwrap_or(MeterTone::Unknown),
+        }
+    }
+}
+
+fn linear_position(min: f64, max: f64, value: f64) -> f64 {
+    let span = max - min;
+    if finite(span) && span > 0.0 {
+        ((value - min) / span).clamp(0.0, 1.0)
+    } else {
+        let half_span = max / 2.0 - min / 2.0;
+        ((value / 2.0 - min / 2.0) / half_span).clamp(0.0, 1.0)
+    }
+}
+
+fn linear_value(min: f64, max: f64, position: f64) -> f64 {
+    let span = max - min;
+    if finite(span) && span > 0.0 {
+        min + position * span
+    } else {
+        let half_span = max / 2.0 - min / 2.0;
+        (min / 2.0 + position * half_span) * 2.0
     }
 }
 
@@ -515,7 +548,11 @@ pub fn layout_meter(
                 if filled == 0 {
                     continue;
                 }
-                let tone = spec.tone_at_position((index as f64 + 0.5) / width as f64);
+                let tone = if width == 1 {
+                    spec.tone_for_classification(classification)
+                } else {
+                    spec.tone_at_position((index as f64 + 0.5) / width as f64)
+                };
                 if filled == 8 {
                     *cell = MeterCell {
                         fill: MeterCellFill::Full,
@@ -534,9 +571,14 @@ pub fn layout_meter(
         MeterCharset::Ascii => {
             let total_cells = (position * width as f64).round().clamp(0.0, width as f64) as usize;
             for (index, cell) in cells.iter_mut().enumerate().take(total_cells) {
+                let tone = if width == 1 {
+                    spec.tone_for_classification(classification)
+                } else {
+                    spec.tone_at_position((index as f64 + 0.5) / width as f64)
+                };
                 *cell = MeterCell {
                     fill: MeterCellFill::Full,
-                    tone: spec.tone_at_position((index as f64 + 0.5) / width as f64),
+                    tone,
                     glyph: full_glyph(charset),
                 };
             }
@@ -768,6 +810,42 @@ mod tests {
             layout_meter(&ordinal, MeterValue::Numeric(1.0), 8, MeterCharset::Unicode).err(),
             Some(MeterError::ValueScaleMismatch)
         );
+    }
+
+    #[test]
+    fn width_one_uses_raw_classification_tone() {
+        let spec = linear();
+        let full =
+            layout_meter(&spec, MeterValue::Numeric(100.0), 1, MeterCharset::Unicode).unwrap();
+        assert_eq!(full.cells[0].tone, MeterTone::Failure);
+        assert_eq!(full.classification(), Some(2));
+        let ordinal = ordinal();
+        let first =
+            layout_meter(&ordinal, MeterValue::Category(0), 1, MeterCharset::Unicode).unwrap();
+        assert_eq!(first.cells[0].tone, MeterTone::Success);
+        assert_eq!(first.classification(), Some(0));
+    }
+
+    #[test]
+    fn subnormal_linear_span_is_representable() {
+        let subnormal = MeterSpec::linear(
+            0.0,
+            5e-324,
+            vec![MeterBand {
+                upper_bound: 5e-324,
+                tone: MeterTone::Progress,
+            }],
+        )
+        .unwrap();
+        let layout = layout_meter(
+            &subnormal,
+            MeterValue::Numeric(0.0),
+            8,
+            MeterCharset::Unicode,
+        )
+        .unwrap();
+        assert_eq!(layout.classification(), Some(0));
+        assert_eq!(layout.text(), "░░░░░░░░");
     }
 
     #[test]

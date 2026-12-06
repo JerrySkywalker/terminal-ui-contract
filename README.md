@@ -41,15 +41,18 @@ terminal-ui-contract = "=0.2.0"
 ```
 
 The workspace candidate versions (`0.2.1` / `0.1.1`) are source candidates and
-are not published to crates.io by this branch. Use one exact Git revision for
-the candidate until a separate release is authorized; see
-[Meter API](docs/METER-API.md).
+are not published to crates.io by this branch. Use the exact accepted candidate
+Git revision from the Train B handoff for the candidate until a separate release
+is authorized; see [Meter API](docs/METER-API.md).
 
-For inline prompts, pin the Git commit. The adapter re-exports `Locale`
-and `ColorLevel` for `PromptTheme`.
+For inline prompts, pin a Git commit. The adapter re-exports `Locale`,
+`ColorLevel` and the additive meter types for `PromptTheme` and static meter
+consumers. The published base pin below predates the candidate `meter` API and
+must not be used to claim the candidate API:
 
 ```toml
 [dependencies]
+# Published base revision (no candidate meter API):
 terminal-ui-cliclack = { git = "https://github.com/JerrySkywalker/terminal-ui-contract", rev = "a175d97151a9b82d7defa65afe5a9fb5bc56e46e" }
 ```
 

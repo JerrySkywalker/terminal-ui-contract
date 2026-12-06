@@ -157,6 +157,9 @@ fn examples() -> Vec<Example> {
 
 /// Draws nine generic meter examples in a 3×3 pane gallery.
 pub fn draw_meter_gallery(theme: NeutralTheme, area: Rect, buffer: &mut Buffer) {
+    if area.width == 0 || area.height == 0 {
+        return;
+    }
     let examples = examples();
     if area.width < 24 || area.height < 6 {
         let layout = layout_meter(
@@ -242,6 +245,20 @@ mod tests {
         assert!(text.contains("Unknown"));
         assert!(text.contains('?'));
         assert!(text.contains('█') || text.contains('#'));
+    }
+
+    #[test]
+    fn zero_area_does_not_write_outside_rect() {
+        let mut buffer = Buffer::empty(Rect::new(0, 0, 12, 4));
+        let area = Rect::new(0, 2, 12, 0);
+        draw_meter_gallery(
+            NeutralTheme {
+                color_level: ColorLevel::None,
+            },
+            area,
+            &mut buffer,
+        );
+        assert!(buffer.content.iter().all(|cell| cell.symbol() == " "));
     }
 
     #[test]
