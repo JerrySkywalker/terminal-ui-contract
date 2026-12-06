@@ -160,6 +160,13 @@ pub fn draw_meter_gallery(theme: NeutralTheme, area: Rect, buffer: &mut Buffer) 
     if area.width == 0 || area.height == 0 {
         return;
     }
+    // Gallery panes are presentation-only; clip the declared area to the
+    // Buffer before Layout/Block/Paragraph rendering. Child widgets then never
+    // receive an off-buffer Rect and cannot panic in Buffer indexing.
+    let area = area.intersection(buffer.area);
+    if area.width == 0 || area.height == 0 {
+        return;
+    }
     let examples = examples();
     if area.width < 24 || area.height < 6 {
         let layout = layout_meter(

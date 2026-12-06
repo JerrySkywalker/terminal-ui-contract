@@ -198,12 +198,17 @@ impl Widget for SegmentedMeter<'_> { /* exact Core cells only */ }
 
 - The widget asks Core for a fresh `MeterLayout` using the current `Rect.width`
   on every render; resizing needs no separate path.
-- It writes only inside the supplied `Rect`, does not overwrite outside it, and
-  returns without writing for zero width/height.
+- Before writing, it intersects its one-row declared `Rect` with `Buffer::area`.
+  A Rect partially or completely outside the Buffer is clipped without panic,
+  and writes never occur outside the declared Rect or the available Buffer.
+  Clipping skips already-computed leading/trailing cells; it does not recompute
+  the meter ratio from the visible width.
+- It returns without writing for zero width/height.
 - Foreground-only style mapping lives in `terminal_ui_ratatui::theme::meter`;
   `ColorLevel::None` returns no style, ANSI 16/256/truecolor use foreground
   only, and the background stays terminal-default.
-- `SegmentedMeter` is re-exported through `terminal_ui_ratatui::meter`.
+- `SegmentedMeter` is defined in `terminal_ui_ratatui::meter` and is not
+  re-exported at the crate root.
 
 Example:
 
@@ -215,7 +220,9 @@ cargo run --locked -p terminal-ui-ratatui --example gallery -- --meters --size 1
 The synthetic `meter_gallery` covers task completion, storage, token budget,
 temperature, network latency, a generic risk-like score, ordinal, unknown and
 equal-band cases. All data is synthetic; no product thresholds or private data
-are part of the public example.
+are part of the public example. The gallery clips its declared area to the
+Buffer before Layout/Block/Paragraph rendering, so an off-buffer area cannot
+cause a child widget to index outside the Buffer.
 
 ## Compatibility and versioning
 

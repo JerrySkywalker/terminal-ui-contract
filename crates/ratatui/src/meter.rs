@@ -3,7 +3,9 @@
 //! The widget never computes scale, fill or glyph geometry itself: it asks
 //! `terminal_ui_contract::meter::layout_meter` for the current Rect width on
 //! every render, so resize is an ordinary recomputation. It writes only inside
-//! the supplied Rect and leaves the terminal background untouched.
+//! the supplied Rect and leaves the terminal background untouched. The declared
+//! one-row Rect is intersected with `Buffer::area` before writing, so partial or
+//! completely off-buffer Rects clip without panicking.
 #![forbid(unsafe_code)]
 
 use ratatui::{buffer::Buffer, layout::Rect, widgets::Widget};
@@ -71,19 +73,32 @@ impl Widget for SegmentedMeter<'_> {
         if area.width == 0 || area.height == 0 {
             return;
         }
+        // Only the widget's single visible row is rendered. Intersect that row
+        // with the Buffer before writing: Buffer::set_string panics outside the
+        // Buffer, and a Rect may be partially or completely off-buffer. The
+        // Core layout is still computed from the declared Rect width; clipping
+        // only skips already-computed leading/trailing cells, so the numeric
+        // proportion is never recomputed from the visible width.
+        let row = Rect::new(area.x, area.y, area.width, 1);
+        let visible = row.intersection(buffer.area);
+        if visible.width == 0 || visible.height == 0 {
+            return;
+        }
         let Ok(layout) = self.layout(area.width) else {
             return;
         };
-        let rows = usize::from(area.height).min(1);
-        for y in 0..rows {
-            for (x, cell) in layout.cells.iter().enumerate() {
-                buffer.set_string(
-                    area.x.saturating_add(x as u16),
-                    area.y.saturating_add(y as u16),
-                    cell.glyph.to_string(),
-                    theme::meter(self.theme, cell.tone),
-                );
-            }
+        let first = usize::from(visible.x - area.x);
+        let count = usize::from(visible.width);
+        for (offset, cell) in layout.cells.iter().enumerate().skip(first).take(count) {
+            let x = visible
+                .x
+                .saturating_add(u16::try_from(offset - first).unwrap_or(u16::MAX));
+            buffer.set_string(
+                x,
+                visible.y,
+                cell.glyph.to_string(),
+                theme::meter(self.theme, cell.tone),
+            );
         }
     }
 }
