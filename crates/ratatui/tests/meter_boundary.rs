@@ -309,7 +309,7 @@ fn resize_then_clip_uses_declared_width_and_buffer_intersection() {
 }
 
 #[test]
-fn no_color_path_keeps_presets_outside_and_reset_inside() {
+fn no_color_path_keeps_presets_outside_and_inside() {
     let buffer_area = Rect::new(10, 5, 20, 6);
     let widget_area = Rect::new(12, 7, 8, 1);
     let buffer = render_widget(
@@ -346,10 +346,32 @@ fn gallery_partial_outside_does_not_panic_or_write_outside_intersection() {
 #[test]
 fn gallery_fallback_partial_outside_does_not_panic() {
     let buffer_area = Rect::new(10, 10, 20, 20);
-    let gallery_area = Rect::new(5, 5, 10, 5);
+    // Intersection is (10,11,5,10), width 5 and height 10: this reaches the
+    // small-area fallback path with a non-empty clipped area after the fix.
+    let gallery_area = Rect::new(5, 11, 10, 10);
     let mut buffer = sentinel_buffer(buffer_area);
     draw_meter_gallery(neutral(ColorLevel::None), gallery_area, &mut buffer);
     let visible = gallery_area.intersection(buffer_area);
+    assert!(visible.width > 0 && visible.height > 0);
+    for y in buffer_area.top()..buffer_area.bottom() {
+        for x in buffer_area.left()..buffer_area.right() {
+            let inside =
+                x >= visible.x && x < visible.right() && y >= visible.y && y < visible.bottom();
+            if !inside {
+                assert_sentinel(&buffer[(x, y)], x, y);
+            }
+        }
+    }
+}
+
+#[test]
+fn gallery_horizontal_clip_does_not_write_outside_intersection() {
+    let buffer_area = Rect::new(10, 10, 20, 20);
+    let gallery_area = Rect::new(5, 12, 30, 12);
+    let mut buffer = sentinel_buffer(buffer_area);
+    draw_meter_gallery(neutral(ColorLevel::None), gallery_area, &mut buffer);
+    let visible = gallery_area.intersection(buffer_area);
+    assert!(visible.width > 0 && visible.height > 0);
     for y in buffer_area.top()..buffer_area.bottom() {
         for x in buffer_area.left()..buffer_area.right() {
             let inside =
