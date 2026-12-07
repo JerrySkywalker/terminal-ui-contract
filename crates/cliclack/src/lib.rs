@@ -3,6 +3,7 @@
 
 pub mod meter;
 mod outcome;
+pub mod table;
 mod theme;
 pub use meter::{
     AnsiMeterPalette, MeterPalette, MeterProjection, MeterSpan, project_meter, render_meter_plain,

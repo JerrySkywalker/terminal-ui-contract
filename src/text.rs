@@ -95,6 +95,29 @@ pub fn wrap_display_rows(value: &str, width: usize) -> Vec<String> {
     rows
 }
 
+/// Returns a visible slice of a single line in display cells. A grapheme
+/// crossed by either edge becomes spaces over its visible cells, so the
+/// following graphemes retain their original columns.
+#[must_use]
+pub fn clip_display_cells(value: &str, start: usize, width: usize) -> String {
+    let end = start.saturating_add(width);
+    let mut result = String::new();
+    let mut x: usize = 0;
+    for grapheme in value.graphemes(true) {
+        if x >= end {
+            break;
+        }
+        let next = x.saturating_add(display_width(grapheme));
+        if x >= start && next <= end {
+            result.push_str(grapheme);
+        } else if next > start {
+            result.push_str(&" ".repeat(next.min(end) - x.max(start)));
+        }
+        x = next;
+    }
+    result
+}
+
 #[cfg(test)]
 mod tests {
     use super::{display_width, fit_display_width, pad_display_width, truncate_to_width};
