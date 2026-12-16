@@ -44,6 +44,26 @@ impl cliclack::Theme for InlineTheme {
             String::new()
         }
     }
+    fn format_confirm(&self, state: &cliclack::ThemeState, confirm: bool) -> String {
+        let (yes, no) = match self.0.locale {
+            Locale::EnUs => ("Yes", "No"),
+            Locale::ZhCn => ("是", "否"),
+        };
+        let yes = self.radio_item(state, confirm, yes, "");
+        let no = self.radio_item(state, !confirm, no, "");
+        let divider = if matches!(state, cliclack::ThemeState::Active) {
+            self.placeholder_style(state).apply_to(" / ").to_string()
+        } else {
+            String::new()
+        };
+        let bar = self.bar_color(state).apply_to("│");
+        format!("{bar}  {yes}{divider}{no}\n")
+    }
+
+    fn default_download_template(&self) -> String {
+        let bar = self.bar_color(&cliclack::ThemeState::Active).apply_to("│");
+        format!("{{msg}}\n{bar}  [{{wide_bar:.cyan/blue}}] {{bytes}}/{{total_bytes}}")
+    }
 }
 
 /// Remove terminal controls and truncate at grapheme/display-cell boundaries.
