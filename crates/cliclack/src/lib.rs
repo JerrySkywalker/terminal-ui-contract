@@ -200,9 +200,17 @@ impl PromptSession {
         cliclack::intro(self.label(title))
     }
     pub fn info(&mut self, message: &str) -> io::Result<()> {
+        let width = usize::from(console::Term::stderr().size().1)
+            .saturating_sub(6)
+            .max(1);
         let safe = message
             .lines()
-            .map(|line| visible_text(line, usize::MAX))
+            .flat_map(|line| {
+                terminal_ui_contract::text::wrap_display_rows(
+                    &visible_text(line, usize::MAX),
+                    width,
+                )
+            })
             .collect::<Vec<_>>();
         cliclack::log::info(safe.join("\n"))
     }
