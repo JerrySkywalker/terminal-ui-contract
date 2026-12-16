@@ -10,7 +10,7 @@ pub use meter::{
 };
 pub use outcome::{PromptError, PromptOutcome};
 pub use terminal_ui_contract::{
-    locale::Locale,
+    locale::{Locale, LocaleInputs, LocaleResolution, LocaleSource, resolve_locale},
     meter::{
         MAX_METER_BANDS, MAX_METER_WIDTH, MeterBand, MeterCell, MeterCellFill, MeterCharset,
         MeterError, MeterLayout, MeterScale, MeterScaleKind, MeterSpec, MeterTone, MeterValue,
@@ -161,11 +161,57 @@ impl PromptSession {
     }
 
     pub fn input(&mut self, prompt: &str, default: &str, required: bool) -> PromptOutcome<String> {
-        cliclack::input(self.label(prompt))
-            .default_input(default)
-            .required(required)
+        self.input_checked(prompt, Some(default), required, "", |_| Ok(()))
+    }
+    /// Show a real fallback value or an empty-field hint. Validate on submission
+    /// so the same prompt can retain and correct an invalid entry.
+    pub fn input_checked(
+        &mut self,
+        prompt: &str,
+        default: Option<&str>,
+        required: bool,
+        hint: &str,
+        validate: impl Fn(&str) -> Result<(), String> + 'static,
+    ) -> PromptOutcome<String> {
+        let mut input = cliclack::input(self.label(prompt)).required(required);
+        if let Some(default) = default.filter(|value| !value.is_empty()) {
+            let label = match self.theme.locale {
+                Locale::EnUs => "default",
+                Locale::ZhCn => "默认",
+            };
+            input = input
+                .default_input(default)
+                .placeholder(&self.label(&format!("{default} ({label})")));
+        } else if !hint.is_empty() {
+            input = input.placeholder(&self.label(hint));
+        }
+        input
+            .validate(move |value: &String| validate(value))
             .interact()
             .into()
+    }
+    pub fn secret(&mut self, prompt: &str) -> PromptOutcome<String> {
+        cliclack::password(self.label(prompt))
+            .mask('*')
+            .interact()
+            .into()
+    }
+    pub fn intro(&mut self, title: &str) -> io::Result<()> {
+        cliclack::intro(self.label(title))
+    }
+    pub fn info(&mut self, message: &str) -> io::Result<()> {
+        let safe = message
+            .lines()
+            .map(|line| visible_text(line, usize::MAX))
+            .collect::<Vec<_>>();
+        cliclack::log::info(safe.join("\n"))
+    }
+    pub fn outro(&mut self, message: &str, success: bool) -> io::Result<()> {
+        if success {
+            cliclack::outro(self.label(message))
+        } else {
+            cliclack::outro_cancel(self.label(message))
+        }
     }
     pub fn confirm(&mut self, prompt: &str, default: bool) -> PromptOutcome<bool> {
         cliclack::confirm(self.label(prompt))
@@ -174,7 +220,18 @@ impl PromptSession {
             .into()
     }
     pub fn progress(&mut self, message: &str, length: u64) -> PromptProgress<'_> {
-        let bar = cliclack::progress_bar(length);
+        self.start_progress(cliclack::progress_bar(length), message)
+    }
+    pub fn download(&mut self, message: &str, length: u64) -> PromptProgress<'_> {
+        self.start_progress(
+            cliclack::progress_bar(length).with_download_template(),
+            message,
+        )
+    }
+    pub fn spinner(&mut self, message: &str) -> PromptProgress<'_> {
+        self.start_progress(cliclack::spinner(), message)
+    }
+    fn start_progress(&mut self, bar: cliclack::ProgressBar, message: &str) -> PromptProgress<'_> {
         bar.start(self.label(message));
         PromptProgress {
             bar,
@@ -207,13 +264,24 @@ impl PromptProgress<'_> {
     pub fn advance(&self, amount: u64) {
         self.bar.inc(amount);
     }
+    pub fn message(&self, message: &str) {
+        self.bar.set_message(progress_label(message));
+    }
     pub fn finish(mut self, message: &str) {
-        self.bar.stop(visible_text(
-            message,
-            usize::from(console::Term::stderr().size().1).saturating_sub(6),
-        ));
+        self.bar.stop(progress_label(message));
         self.finished = true;
     }
+    pub fn fail(mut self, message: &str) {
+        self.bar.error(progress_label(message));
+        self.finished = true;
+    }
+}
+
+fn progress_label(message: &str) -> String {
+    visible_text(
+        message,
+        usize::from(console::Term::stderr().size().1).saturating_sub(6),
+    )
 }
 impl Drop for PromptProgress<'_> {
     fn drop(&mut self) {
