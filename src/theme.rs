@@ -29,6 +29,43 @@ pub enum SurfaceToken {
     Footer,
 }
 
+/// Semantic inline text/status roles shared across CLI cards, progress rails, and overlays.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum InlineRole {
+    #[default]
+    Plain,
+    Bold,
+    Muted,
+    Info,
+    Success,
+    Warning,
+    Danger,
+    Recovery,
+}
+
+impl InlineRole {
+    pub fn parse(raw: &str) -> Self {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "bold" => Self::Bold,
+            "muted" => Self::Muted,
+            "info" => Self::Info,
+            "success" => Self::Success,
+            "warning" => Self::Warning,
+            "danger" | "error" => Self::Danger,
+            "recovery" => Self::Recovery,
+            _ => Self::Plain,
+        }
+    }
+}
+
+/// Elevated inline surface tokens (e.g. Layer-2 `/btw` overlays with soft gray elevation).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ElevatedSurface {
+    Overlay,
+    OverlaySelected,
+    LeftAccent,
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct NeutralTheme {
     pub color_level: ColorLevel,

@@ -1,22 +1,25 @@
 //! In-process inline prompts. No runtime, Ratatui, product writes or process exits.
 #![forbid(unsafe_code)]
 
+pub mod inline_rail;
 pub mod meter;
 mod outcome;
 mod theme;
+pub use inline_rail::{RailChrome, style_inline_role};
 pub use meter::{
     AnsiMeterPalette, MeterPalette, MeterProjection, MeterSpan, project_meter, render_meter_plain,
     render_meter_styled,
 };
 pub use outcome::{PromptError, PromptOutcome};
 pub use terminal_ui_contract::{
+    chrome::{AppearancePrefs, ColorPolicy, Density, MotionPolicy, RailMode},
     locale::{Locale, LocaleInputs, LocaleResolution, LocaleSource, resolve_locale},
     meter::{
         MAX_METER_BANDS, MAX_METER_WIDTH, MeterBand, MeterCell, MeterCellFill, MeterCharset,
         MeterError, MeterLayout, MeterScale, MeterScaleKind, MeterSpec, MeterTone, MeterValue,
         layout_meter,
     },
-    theme::ColorLevel,
+    theme::{ColorLevel, InlineRole},
 };
 pub use theme::{PromptTheme, visible_text};
 
@@ -61,7 +64,13 @@ pub struct PromptSession {
 }
 
 impl PromptSession {
-    pub fn new(mut theme: PromptTheme) -> Result<Self, PromptError> {
+    pub fn new(theme: PromptTheme) -> Result<Self, PromptError> {
+        Self::with_rail(theme, RailMode::On)
+    }
+
+    /// Start an interactive prompt session respecting the product's `RailMode`.
+    /// When `!rail_mode.show_outer()`, outer cliclack rail bars (`│`/`└`) are suppressed cleanly.
+    pub fn with_rail(mut theme: PromptTheme, rail_mode: RailMode) -> Result<Self, PromptError> {
         if !interactive_capable(
             io::stdin().is_terminal(),
             io::stderr().is_terminal(),
@@ -91,7 +100,7 @@ impl PromptSession {
         let previous_stdout_color = console::colors_enabled();
         console::set_colors_enabled(theme.color_level != ColorLevel::None);
         console::set_colors_enabled_stderr(theme.color_level != ColorLevel::None);
-        cliclack::set_theme(theme::InlineTheme(theme));
+        cliclack::set_theme(theme::InlineTheme::new(theme, rail_mode));
         Ok(Self {
             _owner: owner,
             previous_color,

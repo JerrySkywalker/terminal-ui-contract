@@ -2,7 +2,7 @@
 use ratatui::style::{Color, Style};
 use terminal_ui_contract::{
     meter::MeterTone,
-    theme::{ColorLevel, ComponentToken, NeutralTheme, SemanticToken, SurfaceToken},
+    theme::{ColorLevel, ComponentToken, ElevatedSurface, NeutralTheme, SemanticToken, SurfaceToken},
 };
 
 pub fn semantic(theme: NeutralTheme, token: SemanticToken) -> Style {
@@ -36,6 +36,18 @@ pub fn surface(theme: NeutralTheme, _token: SurfaceToken) -> Style {
         Style::default()
     } else {
         Style::default().bg(Color::Reset)
+    }
+}
+
+/// Elevated Layer-2 inline surface tokens (soft dark-gray background + cyan left accent).
+pub fn elevated_surface(theme: NeutralTheme, token: ElevatedSurface) -> Style {
+    if theme.color_level == ColorLevel::None {
+        return Style::default();
+    }
+    match token {
+        ElevatedSurface::Overlay => Style::default().bg(Color::Indexed(235)),
+        ElevatedSurface::OverlaySelected => Style::default().bg(Color::Indexed(237)),
+        ElevatedSurface::LeftAccent => Style::default().fg(Color::Cyan).bg(Color::Indexed(235)),
     }
 }
 /// Foreground-only meter tone mapping. The background remains terminal-default;
