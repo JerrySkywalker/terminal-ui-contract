@@ -45,7 +45,10 @@ impl RailChrome {
     /// Leading start marker (`┌  ` when outer rail is visible, else empty).
     pub fn start_prefix(self) -> String {
         if self.show_outer() {
-            format!("{}  ", style_inline_role("┌", InlineRole::Muted, self.color))
+            format!(
+                "{}  ",
+                style_inline_role("┌", InlineRole::Muted, self.color)
+            )
         } else {
             String::new()
         }
@@ -63,7 +66,10 @@ impl RailChrome {
     /// Content row prefix (`│  ` when outer rail is visible, else 3-space aligned indent).
     pub fn body_prefix(self) -> String {
         if self.show_outer() {
-            format!("{}  ", style_inline_role("│", InlineRole::Muted, self.color))
+            format!(
+                "{}  ",
+                style_inline_role("│", InlineRole::Muted, self.color)
+            )
         } else {
             "   ".to_owned()
         }
@@ -72,7 +78,10 @@ impl RailChrome {
     /// Closing footer marker (`└  ` when outer rail is visible, else empty).
     pub fn end_prefix(self) -> String {
         if self.show_outer() {
-            format!("{}  ", style_inline_role("└", InlineRole::Muted, self.color))
+            format!(
+                "{}  ",
+                style_inline_role("└", InlineRole::Muted, self.color)
+            )
         } else {
             String::new()
         }

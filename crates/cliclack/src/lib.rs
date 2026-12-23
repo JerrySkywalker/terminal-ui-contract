@@ -4,6 +4,7 @@
 pub mod inline_rail;
 pub mod meter;
 mod outcome;
+pub mod table;
 mod theme;
 pub use inline_rail::{RailChrome, style_inline_role};
 pub use meter::{
