@@ -195,11 +195,9 @@ impl BrowserState {
                         if det.summary.to_lowercase().contains(&q) {
                             return true;
                         }
-                        if det
-                            .fields
-                            .iter()
-                            .any(|(k, v)| k.to_lowercase().contains(&q) || v.to_lowercase().contains(&q))
-                        {
+                        if det.fields.iter().any(|(k, v)| {
+                            k.to_lowercase().contains(&q) || v.to_lowercase().contains(&q)
+                        }) {
                             return true;
                         }
                     }
@@ -291,7 +289,11 @@ fn role_style_on(role: InlineRole, color: bool, bg: Color) -> Style {
 
 /// Compute globally stable column widths across all rows so turning pages never
 /// causes columns or selection highlight bars to jump horizontally.
-pub fn compute_column_widths(headers: &[String], rows: &[Vec<String>], inner_w: usize) -> Vec<usize> {
+pub fn compute_column_widths(
+    headers: &[String],
+    rows: &[Vec<String>],
+    inner_w: usize,
+) -> Vec<usize> {
     let col_count = headers.len().max(1);
     let mut natural: Vec<usize> = headers
         .iter()
@@ -397,7 +399,11 @@ impl Drop for RawModeGuard {
 
 fn fill_surface(frame: &mut Frame<'_>, surface: Rect, color: bool, show_inner_accent: bool) {
     let bg = surface_bg(color);
-    let fill_style = if color { Style::default().bg(bg) } else { Style::default() };
+    let fill_style = if color {
+        Style::default().bg(bg)
+    } else {
+        Style::default()
+    };
     let accent_style = if color {
         Style::default().fg(Color::Cyan).bg(bg)
     } else {
@@ -497,7 +503,9 @@ pub fn render_browser_frame(
     }
     constraints.push(Constraint::Min(3));
     constraints.push(Constraint::Length(1));
-    constraints.push(Constraint::Length(detail_h.min(inner.height.saturating_sub(5))));
+    constraints.push(Constraint::Length(
+        detail_h.min(inner.height.saturating_sub(5)),
+    ));
     constraints.push(Constraint::Length(1));
 
     let chunks = Layout::default()
@@ -512,8 +520,12 @@ pub fn render_browser_frame(
     };
 
     let (start, end) = st.page_range();
-    render_header_bar(frame, hdr_rect, doc, st, start, end, cfg.locale, cfg.color, bg);
-    render_table(frame, tbl_rect, doc, st, start, end, cfg.locale, cfg.color, bg);
+    render_header_bar(
+        frame, hdr_rect, doc, st, start, end, cfg.locale, cfg.color, bg,
+    );
+    render_table(
+        frame, tbl_rect, doc, st, start, end, cfg.locale, cfg.color, bg,
+    );
     render_divider(frame, div_rect, cfg.color, bg);
     render_detail(frame, det_rect, doc, st, cfg.locale, cfg.color, bg);
     render_footer_bar(frame, ftr_rect, st, has_any_cmd, cfg.locale, cfg.color, bg);
@@ -568,7 +580,10 @@ fn render_header_bar(
     let mut left_spans = vec![Span::styled(
         trunc_title,
         if color {
-            Style::default().fg(Color::Cyan).bg(bg).add_modifier(Modifier::BOLD)
+            Style::default()
+                .fg(Color::Cyan)
+                .bg(bg)
+                .add_modifier(Modifier::BOLD)
         } else {
             Style::default().add_modifier(Modifier::BOLD)
         },
@@ -577,7 +592,10 @@ fn render_header_bar(
         let sub_seg = format!(" · {}", clean_text(sub, 44));
         let sub_w = display_width(&sub_seg);
         if left_w + sub_w <= left_budget {
-            left_spans.push(Span::styled(sub_seg, role_style_on(InlineRole::Muted, color, bg)));
+            left_spans.push(Span::styled(
+                sub_seg,
+                role_style_on(InlineRole::Muted, color, bg),
+            ));
             left_w += sub_w;
         }
     }
@@ -592,7 +610,10 @@ fn render_header_bar(
     };
     left_spans.push(Span::styled(right_txt, right_style));
 
-    frame.render_widget(Paragraph::new(Line::from(left_spans)).style(Style::default().bg(bg)), area);
+    frame.render_widget(
+        Paragraph::new(Line::from(left_spans)).style(Style::default().bg(bg)),
+        area,
+    );
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -616,7 +637,10 @@ fn render_table(
     let widths = compute_column_widths(&doc.headers, &doc.rows, inner_w);
 
     let hdr_style = if color {
-        Style::default().fg(Color::DarkGray).bg(bg).add_modifier(Modifier::BOLD)
+        Style::default()
+            .fg(Color::DarkGray)
+            .bg(bg)
+            .add_modifier(Modifier::BOLD)
     } else {
         Style::default().add_modifier(Modifier::BOLD)
     };
@@ -624,9 +648,13 @@ fn render_table(
         .headers
         .iter()
         .enumerate()
-        .map(|(i, h)| Cell::from(truncate_cells(h, widths.get(i).copied().unwrap_or(12))).style(hdr_style))
+        .map(|(i, h)| {
+            Cell::from(truncate_cells(h, widths.get(i).copied().unwrap_or(12))).style(hdr_style)
+        })
         .collect();
-    let header = Row::new(header_cells).height(1).style(Style::default().bg(bg));
+    let header = Row::new(header_cells)
+        .height(1)
+        .style(Style::default().bg(bg));
 
     let sel_bg = selected_bg(color);
     let mut table_rows = Vec::with_capacity(st.page_size);
@@ -637,8 +665,14 @@ fn render_table(
         let row_bg = if is_sel { sel_bg } else { bg };
         let cells: Vec<Cell<'_>> = (0..widths.len())
             .map(|c_idx| {
-                let raw = row.and_then(|r| r.get(c_idx)).map(String::as_str).unwrap_or("-");
-                let role = roles.and_then(|rs| rs.get(c_idx)).copied().unwrap_or(InlineRole::Plain);
+                let raw = row
+                    .and_then(|r| r.get(c_idx))
+                    .map(String::as_str)
+                    .unwrap_or("-");
+                let role = roles
+                    .and_then(|rs| rs.get(c_idx))
+                    .copied()
+                    .unwrap_or(InlineRole::Plain);
                 let w = widths[c_idx];
                 let txt = truncate_cells(raw, w);
                 let mut cell_st = role_style_on(role, color, row_bg);
@@ -665,10 +699,17 @@ fn render_table(
         let blank_cells: Vec<Cell<'_>> = (0..widths.len())
             .map(|_| Cell::from("").style(Style::default().bg(bg)))
             .collect();
-        table_rows.push(Row::new(blank_cells).height(1).style(Style::default().bg(bg)));
+        table_rows.push(
+            Row::new(blank_cells)
+                .height(1)
+                .style(Style::default().bg(bg)),
+        );
     }
 
-    let constraints: Vec<Constraint> = widths.iter().map(|&w| Constraint::Length(w as u16)).collect();
+    let constraints: Vec<Constraint> = widths
+        .iter()
+        .map(|&w| Constraint::Length(w as u16))
+        .collect();
     let highlight_style = if color {
         Style::default().bg(sel_bg).add_modifier(Modifier::BOLD)
     } else {
@@ -687,8 +728,11 @@ fn render_table(
 fn render_divider(frame: &mut Frame<'_>, area: Rect, color: bool, bg: Color) {
     let line = "─".repeat(usize::from(area.width));
     frame.render_widget(
-        Paragraph::new(Line::from(Span::styled(line, role_style_on(InlineRole::Muted, color, bg))))
-            .style(Style::default().bg(bg)),
+        Paragraph::new(Line::from(Span::styled(
+            line,
+            role_style_on(InlineRole::Muted, color, bg),
+        )))
+        .style(Style::default().bg(bg)),
         area,
     );
 }
@@ -712,7 +756,10 @@ fn render_detail(
         if st.expanded_detail && !det.fields.is_empty() {
             for (k, v) in &det.fields {
                 lines.push(Line::from(vec![
-                    Span::styled(format!("{}  ", clean_text(k, 24)), role_style_on(InlineRole::Muted, color, bg)),
+                    Span::styled(
+                        format!("{}  ", clean_text(k, 24)),
+                        role_style_on(InlineRole::Muted, color, bg),
+                    ),
                     Span::styled(clean_text(v, 240), base),
                 ]));
             }
@@ -722,7 +769,10 @@ fn render_detail(
                         format!("{}  ", tr(locale, "Command", "参考命令")),
                         role_style_on(InlineRole::Info, color, bg),
                     ),
-                    Span::styled(clean_text(cmd, 240), role_style_on(InlineRole::Muted, color, bg)),
+                    Span::styled(
+                        clean_text(cmd, 240),
+                        role_style_on(InlineRole::Muted, color, bg),
+                    ),
                 ]));
             }
         } else {
@@ -745,7 +795,10 @@ fn render_detail(
                 let cmd_budget = max_w.saturating_sub(display_width(&clbl)).max(8);
                 lines.push(Line::from(vec![
                     Span::styled(clbl, role_style_on(InlineRole::Muted, color, bg)),
-                    Span::styled(truncate_cells(cmd, cmd_budget), role_style_on(InlineRole::Muted, color, bg)),
+                    Span::styled(
+                        truncate_cells(cmd, cmd_budget),
+                        role_style_on(InlineRole::Muted, color, bg),
+                    ),
                 ]));
             }
         }
@@ -776,23 +829,43 @@ fn render_footer_bar(
 ) {
     let hint = if st.filtering {
         if locale == Locale::ZhCn {
-            format!("筛选: {}_  · Enter 确认 · Esc 清除", clean_text(&st.query, 32))
+            format!(
+                "筛选: {}_  · Enter 确认 · Esc 清除",
+                clean_text(&st.query, 32)
+            )
         } else {
-            format!("Filter: {}_  · Enter apply · Esc clear", clean_text(&st.query, 32))
+            format!(
+                "Filter: {}_  · Enter apply · Esc clear",
+                clean_text(&st.query, 32)
+            )
         }
     } else if locale == Locale::ZhCn {
-        let mode_lbl = if st.fullscreen { "f 返回内联" } else { "f 全屏" };
+        let mode_lbl = if st.fullscreen {
+            "f 返回内联"
+        } else {
+            "f 全屏"
+        };
         if has_any_cmd {
-            format!("↑↓ 滚动 · ←→ 翻页 · Tab 详情 · / 筛选 · p 固化 · {mode_lbl} · Enter 命令 · q/Esc 关")
+            format!(
+                "↑↓ 滚动 · ←→ 翻页 · Tab 详情 · / 筛选 · p 固化 · {mode_lbl} · Enter 命令 · q/Esc 关"
+            )
         } else {
             format!("↑↓ 滚动 · ←→ 翻页 · Tab 详情 · / 筛选 · p 固化 · {mode_lbl} · q/Esc 无痕收起")
         }
     } else {
-        let mode_lbl = if st.fullscreen { "f Inline" } else { "f Fullscreen" };
-        if has_any_cmd {
-            format!("↑↓ Scroll · ←→ Page · Tab Detail · / Filter · p Pin · {mode_lbl} · Enter Cmd · q/Esc Close")
+        let mode_lbl = if st.fullscreen {
+            "f Inline"
         } else {
-            format!("↑↓ Scroll · ←→ Page · Tab Detail · / Filter · p Pin · {mode_lbl} · q/Esc Dismiss")
+            "f Fullscreen"
+        };
+        if has_any_cmd {
+            format!(
+                "↑↓ Scroll · ←→ Page · Tab Detail · / Filter · p Pin · {mode_lbl} · Enter Cmd · q/Esc Close"
+            )
+        } else {
+            format!(
+                "↑↓ Scroll · ←→ Page · Tab Detail · / Filter · p Pin · {mode_lbl} · q/Esc Dismiss"
+            )
         }
     };
     let style = if st.filtering && color {
@@ -896,7 +969,10 @@ pub fn run_record_browser(doc: &RecordDoc, cfg: BrowserConfig) -> io::Result<Bro
         return Err(io::Error::other("not_a_terminal"));
     }
     if doc.rows.is_empty() {
-        return Ok(BrowserOutcome::Dismiss { page: 0, selected: 0 });
+        return Ok(BrowserOutcome::Dismiss {
+            page: 0,
+            selected: 0,
+        });
     }
     let mut st = BrowserState::new(doc.rows.len(), doc.page_size);
 
@@ -1130,12 +1206,22 @@ mod tests {
         let mut details = Vec::new();
         for i in 1..=15 {
             let comp = if i <= 10 { "pek-codex-agent" } else { "hub" };
-            let st = if i <= 10 { "↺ 已回退补偿" } else { "✓ 已应用" };
-            rows.push(vec![format!("2026-12-{i:02}T00:00:00Z"), comp.into(), st.into()]);
+            let st = if i <= 10 {
+                "↺ 已回退补偿"
+            } else {
+                "✓ 已应用"
+            };
+            rows.push(vec![
+                format!("2026-12-{i:02}T00:00:00Z"),
+                comp.into(),
+                st.into(),
+            ]);
             details.push(RecordDetail {
                 summary: format!("{comp} · {}", "x".repeat(160)),
                 fields: vec![],
-                command: Some(format!("sudo jit service upgrade demo --rollback op-{i} --dry-run")),
+                command: Some(format!(
+                    "sudo jit service upgrade demo --rollback op-{i} --dry-run"
+                )),
             });
         }
         RecordDoc {
@@ -1168,19 +1254,36 @@ mod tests {
                 color: true,
                 rail_mode: mode,
             };
-            term.draw(|f| render_browser_frame(f, &doc, &st, cfg)).unwrap();
+            term.draw(|f| render_browser_frame(f, &doc, &st, cfg))
+                .unwrap();
             let buf = term.backend().buffer();
             if expect_outer {
-                assert_eq!(buf[(0, 1)].symbol(), "│", "mode {mode:?} missing outer rail");
+                assert_eq!(
+                    buf[(0, 1)].symbol(),
+                    "│",
+                    "mode {mode:?} missing outer rail"
+                );
             } else {
-                assert_ne!(buf[(0, 1)].symbol(), "│", "mode {mode:?} should hide outer rail");
+                assert_ne!(
+                    buf[(0, 1)].symbol(),
+                    "│",
+                    "mode {mode:?} should hide outer rail"
+                );
             }
             if let Some(col) = expect_inner_col {
-                assert_eq!(buf[(col, 1)].symbol(), "▎", "mode {mode:?} missing inner accent at col {col}");
+                assert_eq!(
+                    buf[(col, 1)].symbol(),
+                    "▎",
+                    "mode {mode:?} missing inner accent at col {col}"
+                );
                 assert_eq!(buf[(col, 1)].bg, Color::Indexed(235));
             } else {
                 for x in 0..6u16 {
-                    assert_ne!(buf[(x, 1)].symbol(), "▎", "mode {mode:?} should hide inner accent");
+                    assert_ne!(
+                        buf[(x, 1)].symbol(),
+                        "▎",
+                        "mode {mode:?} should hide inner accent"
+                    );
                 }
             }
         }
@@ -1197,7 +1300,8 @@ mod tests {
             color: true,
             rail_mode: RailMode::On,
         };
-        term.draw(|f| render_browser_frame(f, &doc, &st, cfg)).unwrap();
+        term.draw(|f| render_browser_frame(f, &doc, &st, cfg))
+            .unwrap();
         let find_x = |b: &ratatui::buffer::Buffer, y: u16, sym: &str| -> Option<u16> {
             (0..100u16).find(|&x| b[(x, y)].symbol() == sym)
         };
@@ -1206,7 +1310,8 @@ mod tests {
 
         st.next_page();
         term.clear().unwrap();
-        term.draw(|f| render_browser_frame(f, &doc, &st, cfg)).unwrap();
+        term.draw(|f| render_browser_frame(f, &doc, &st, cfg))
+            .unwrap();
         let buf2 = term.backend().buffer();
         assert_eq!(find_x(buf2, 1, "页"), p1_page_x);
         assert_eq!(find_x(buf2, 3, "组"), p1_comp_x);

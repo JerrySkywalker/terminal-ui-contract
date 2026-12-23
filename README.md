@@ -10,6 +10,8 @@ backend-neutral `terminal-ui-contract` core. The optional
 `terminal-ui-runtime` crate handles cooperative read-only refresh.
 The additive `meter` module provides one deterministic SegmentedMeter
 layout consumed by both adapters.
+The [report table](docs/TABLE-API.md) shares width-aware columns, cell tones
+and a compact fallback across inline and Ratatui output.
 
 English · [简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [MIT](LICENSE)
 

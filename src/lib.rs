@@ -16,6 +16,7 @@ pub mod layout;
 pub mod locale;
 pub mod meter;
 pub mod navigation;
+pub mod table;
 pub mod text;
 pub mod theme;
 pub mod viewport;

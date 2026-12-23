@@ -2,7 +2,9 @@
 use ratatui::style::{Color, Style};
 use terminal_ui_contract::{
     meter::MeterTone,
-    theme::{ColorLevel, ComponentToken, ElevatedSurface, NeutralTheme, SemanticToken, SurfaceToken},
+    theme::{
+        ColorLevel, ComponentToken, ElevatedSurface, NeutralTheme, SemanticToken, SurfaceToken,
+    },
 };
 
 pub fn semantic(theme: NeutralTheme, token: SemanticToken) -> Style {
